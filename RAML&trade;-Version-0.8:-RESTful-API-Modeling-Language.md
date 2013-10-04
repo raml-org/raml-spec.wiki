@@ -1,4 +1,3 @@
-RAML&trade; Version 0.8: RESTful API Modeling Language
 ===================================
 
 
