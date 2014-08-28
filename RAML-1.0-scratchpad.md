@@ -110,8 +110,6 @@ baseUrl: http://myapi.io
   get:
     jsonp:
       callback: callback
-      method: APImethod
-      body: body
       headers: api-headers
 ```
 
