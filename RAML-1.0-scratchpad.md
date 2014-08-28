@@ -57,14 +57,12 @@ In order to support JSONP we should add a new `jsonp` property to methods. This 
  - RAML processors MUST:
    - If the method is different from `get`, they MUST use the `method` property and send the method's name as a URI parameter
    - If the `body` property is defined, and the method defines a body, the body must be sent as a URI parameter (URL encoded)
-   - If the `headers` property is defined, any headers defined for the method MUST be sent as a
 
 |Property Name|Description|
 |-------------|-----------|
 |`callback`| The name of the URI parameter used by the API to indicate the name of the Javascript function to call on responses.|
 |`method`| The name of the URI parameter to submit the HTTP method (if different than GET)|
 |`body`| The name of the URI parameter to submit the body of the request|
-|`headers`| The name of the URI parameter to submit any extra headers needed by the API|
 
 ```yaml
 #%RAML 0.8
