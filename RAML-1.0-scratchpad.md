@@ -53,7 +53,7 @@ In order to improve the quality of generated RAML specifications, we should add 
 In order to support JSONP we should add a new `jsonp` property to methods. This property MUST be interpreted in the following way:
 
  - If present in a method, this operation can be called using JSONP
- - If the method is other than `get`, the URI can be called and the method property in the `jsonp` property must exist
+ - If the method is other than `get`, the URI can be called and the `method` property in the `jsonp` property must exist
  - RAML processors MUST:
    - If the method is different from `get`, they MUST use the `method` property and send the method's name as a URI parameter
    - If the `body` property is defined, and the method defines a body, the body must be sent as a URI parameter (URL encoded)
