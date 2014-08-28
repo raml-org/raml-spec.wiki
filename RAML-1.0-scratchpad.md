@@ -186,7 +186,6 @@ There is some ambiguity as to who is responsible for filling in the default valu
 ```
 For URI parameters, RAML clients MUST fill the default value into the URI before make requests to the API.
 For Headers, Form Parameters, Query String Parameters, if the parameter is flagged as not `required` and having a `default` value, the API must act as if the API client has sent the parameter with the value being the value in the `default` property.
-A named parameter cannot be marked as `required` and and have a `default` value.
 ```
 
 ## Clarify resource precedence when two URIs collide
