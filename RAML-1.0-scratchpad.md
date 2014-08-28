@@ -50,7 +50,7 @@ In order to improve the quality of generated RAML specifications, we should add 
 
 ## Add support for JSONP
 
-In order to support JSONP we should add a new `jsonp` property to methods. This property MUST be interpreted in the following way:
+In order to support JSONP a new `jsonp` property should be added to methods. This property MUST be interpreted in the following way:
 
  - If present in a method, this operation can be called using JSONP
  - If the method is other than `get`, the URI can be called and the `method` property in the `jsonp` property must exist
@@ -91,9 +91,9 @@ With this example, a request to retrieve file resources MUST be interpreted as a
 With the same example, a file resource creation MUST be interpreted as a GET to /files
 
 ## Add support for headers in JSONP
-This is separate from the main JSONP discussion, because I have not seen a standard for this anywhere
+_This is separate from the main JSONP discussion, because I have not seen a standard for this anywhere_
 
-We add a `headers` property to `jsonp`, if present:
+Add a `headers` property to `jsonp`, if present:
   - RAML processors must send any headers defined for the method as a JSON encoded object, where each key in the object is a header.
 
 |Property Name|Description|
