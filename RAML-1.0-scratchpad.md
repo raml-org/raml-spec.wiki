@@ -16,7 +16,7 @@ The spec says:
 
 >  The baseUri property's value MUST conform to the URI specification [RFC2396] or a Level 1 Template URI as defined in RFC 6570 [RFC6570].
 
-In order to be able to document more versatile APIs, we should also allow _Level 2_ templates, but only if the macro is the last piece in the URL
+In order to be able to document more versatile APIs, _Level 2_ templates should also be allowed, but only if the macro is the last piece in the URL
 
 Example:
 
