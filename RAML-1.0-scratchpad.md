@@ -73,8 +73,6 @@ baseUrl: http://myapi.io
   get:
     jsonp:
       callback: callback
-      method: APImethod
-      body: body
   post:
     description: create a file
     jsonp:
