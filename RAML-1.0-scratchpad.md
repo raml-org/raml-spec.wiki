@@ -131,7 +131,7 @@ RAML spec says that JSON schemas MUST be draft v 0.3. We should remove the restr
 Remove the restriction that enums MUST only be used with `type: string`
 
 ## Document resource type and trait composition
-I originally documented it here:
+_Originally documented here:_
 
 https://github.com/mulesoft/api-designer/issues/203
 
@@ -148,10 +148,10 @@ In the case of resource types, the rules are a bit more complex:
   1. Then the traits are mixed in with the resource as described above
 
 The main guiding rule for both of these is:
-`Whoever is closest to the resource gets to set the property first, in case of traits, it will be the first one in the list, in the case of resource types, it will be the closest in the inheritance chain`.
+>Whoever is closest to the resource gets to set the property first, in case of traits, it will be the first one in the list, in the case of resource types, it will be the closest in the inheritance chain.
 
 ## Allow Dynamic, parameter-driven !includes
-We should allow the following syntax for `!includes` in resource types and traits
+The following syntax for `!includes` should be allowed in resource types and traits.
 
 ```yaml
 #%RAML 0.8
@@ -183,10 +183,8 @@ traits:
 ## Clarify named parameters authority
 There is some ambiguity as to who is responsible for filling in the default values for named parameters.
 
-```
-For URI parameters, RAML clients MUST fill the default value into the URI before make requests to the API.
+>For URI parameters, RAML clients MUST fill the default value into the URI before make requests to the API.
 For Headers, Form Parameters, Query String Parameters, if the parameter is flagged as not `required` and having a `default` value, the API must act as if the API client has sent the parameter with the value being the value in the `default` property.
-```
 
 ## Clarify resource precedence when two URIs collide
 When two resources have the same relative URI, and there are no URI parameters in the URIs, then the RAML should be invalid:
