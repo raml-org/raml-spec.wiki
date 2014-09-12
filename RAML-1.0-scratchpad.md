@@ -211,19 +211,235 @@ title: My Sample API
     get:
 ```
 
+---
 
+---
 
-## New `types` property
+---
 
+## Rename named parameter properties for consistency
+The spec uses minimum and maximum for parameter validation, but then also uses minLength and maxLength.
+RAML 1.0 should standardise on a single naming scheme, it should use the full word.
 
-## New `bodies` property
+`minLength` should become `minimumLength`
 
-Simplify resource specifications by making examples global at the same level as schemas.
+`maxLength` should become `maximumLength`
 
-Example:
+## Validations for form parameters of type `file`
+RAML 1.0 should allow the applicability of minimumLength and maximumLength for parameters of type `file`, RAML processors MUST interpret them as the length in BYTES of the file.
+
+It should also include a new property: `fileTypes`, which should be a list of valid content-type strings for the file. The file type `*/*` should be a valid value.
+
+In the following example the named parameter `userPicture` can be as large as 300KB, and must be either a JPEG or PNG image, while the `file` named parameter must be smaller than 1MB and can be of any type.
+
+```yaml
+#% RAML 1.0
+title: My Sample API
+types:
+  userPicture:
+    type: file
+    fileType: ['image/jpeg', 'image/png']
+    maximumLength: 307200
+  file:
+    type: file
+    fileType: ['*/*']
+    maximumLength: 1048576
+```
+
+## Narrow down the list of supported HTTP methods/verbs
+RAML 1.0 should narrow the list of supported HTTP methods to:
+  - GET
+  - HEAD
+  - POST
+  - PUT
+  - DELETE
+  - PATCH 
+
+Rationale:
+
+(The first 5 as defined in RCF2616 and RFC7231, the last one as defined in RFC5789)
+Thus removing the following 3 methods which have no clear semantics in an REST API:
+  - CONNECT: [RFC7231](http://tools.ietf.org/html/rfc7231#section-4.3.6) reads:
+  > CONNECT is intended only for use in requests to a proxy.  An origin server that receives a CONNECT request for itself MAY respond with a 2xx (Successful) status code to indicate that a connection is established.  However, most origin servers do not implement CONNECT.`
+  - TRACE: has no value for a REST API as it is an `echo` type of request and is valuable for debugging integration/transport/proxying issues, not to carry API semantics.
+  - OPTIONS: We might want to revisit the applicability of this method to provide a mechanism for describing APIs, but generally this method does not carry API semantics.
+
+## Allow for custom types and add `types` root level property
+RAML 1.0 should have a way to define named parameter types as a top level entity for later reuse.
+
+In the following example, a named parameter type called userName is defined and later used to validate a uriParameter.
 
 ```yaml
 #%RAML 0.8
 title: My Sample API
+types:
+  userName:
+    type: string
+    example: aUserName
+    validationPattern: \w{1,15}
+/users/{id}:
+  uriParameters:
+    id:
+      type: userName
+```
+
+A root level type cannot overwrite RAML defined types (such as `string`, `number`, etc)
+
+
+## Rename named parameter property `pattern` for `validationPattern`
+Although it is a little bit longer, it has clearer semantics.
+
+# Remove inline Trait and Resource Type declaration
+RAML 1.0 should not allow the definition of inline resourceTypes in the `type` property of a resource or the definition of traits. This is highly ambiguous.
+
+The highlighted wording should be removed.
+> The value of the type attribute MUST be either a) one and only one of the resource type keys (names) included in the resourceTypes declaration, or **b) one and only one resource type definition map**.
+
+## Changes to Security schemes
+### Fix errors with the Authorization Grants for OAuth 2.0
+The list should be clear regarding the Authorization Grant names:
+ - Authorization code grant: `authorization_code`
+ - Resource owner password credentials grant: `password`
+ - Client credentials grant: `client_credentials`
+ - Implicit grant: `implicit`
+ - Refresh token grant: `refresh_token`
+
+```yaml
+#%RAML 0.8
+title: My Sample API
+securitySchemes:
+    - oauth_2_0:
+        description: |
+            OAuth 2.0 implementation.
+        type: OAuth 2.0
+        settings:
+          authorizationUri: https://www.myapi.com/1/oauth2/authorize
+          accessTokenUri: https://www.myapi.com/1/oauth2/token
+          authorizationGrants: [ authorization_code, password, client_credentials, implicit, refresh_token ]
+```
+
+### Add support for extension OAuth 2.0 Authorization Grants
+Add a property to the OAuth 2.0 settings `extensionAuthorizationGrants`, which should be a list of any extension Authorization grant types supported by the Authentication server, since these can be anything that the OAuth vendor has defined, it is the vendor's responsibility to document how those should work.
+
+```yaml
+#%RAML 0.8
+title: My Sample API
+securitySchemes:
+    - oauth_2_0:
+        description: |
+            OAuth 2.0 implementation.
+        type: OAuth 2.0
+        settings:
+          authorizationUri: https://www.myapi.com/1/oauth2/authorize
+          accessTokenUri: https://www.myapi.com/1/oauth2/token
+          authorizationGrants: [ authorization_code, password ]
+          extensionAuthorizationGrants: [ 'urn:ietf:params:oauth:grant-type:saml2-bearer' ]
+```
+
+### Clarify validation of OAuth URIs
+The `authorizationUri` is not mandatory when only the `client_credentials` authorizationGrant is supported.
+
+## Add the `signatures` property to the OAuth 1.0 settings
+RAML 1.0 should add one more property `signatures`, which should be a list of the signature methods used by the server. If this property is missing, it is assumed that the Authentication server allows any signature method defined in RFC5849.
+Valid values for the signature methods are:
+ - HMAC-SHA1
+ - RSA-SHA1
+ - PLAINTEXT
+
+```yaml
+#%RAML 0.8
+title: My Sample API
+securitySchemes:
+    - oauth_1_0:
+        description:|
+            OAuth 1.0 continues to be supported for all API requests, but OAuth 2.0 is now preferred.
+        type: OAuth 1.0
+        settings:
+          requestTokenUri: https://api.mysampleapi.com/1/oauth/request_token
+          authorizationUri: https://api.mysampleapi.com/1/oauth/authorize
+          tokenCredentialsUri: https://api.mysampleapi.com/1/oauth/access_token
+          signatures: [ 'HMAC-SHA1', 'PLAINTEXT' ]
+```
+
+## Remove lists for `<<` merge key
+The root level properties: `schemas`, `resourceTypes`, and `traits` are lists of dictionaries. User testing has demonstrated that lists are hard to write and read by humans.
+
+We should make those properties, maps, and allow use of the merge operator to extend the list of traits, resource types, schemas, etc.
+
+**IMPORTANT:** Since the [merge key](http://yaml.org/type/merge.html) in YAML is ambiguous in this case 
+> RAML 1.0 should clarify that RAML processors should be able to parse more than one merge key operator per mapping
+
+Example of a trait definition:
+```yaml
+#%RAML 0.8
+title: My Sample API
+traits:
+  secured:
+    headers:
+      Authorization:
+        description: Send this header with the secret token
+        example: Bearer 71543fa6a11044b0a9f3a8354ddcb00e
+  searchable:
+    queryParameters:
+      q:
+        description: The search string
+```
+
+Example of a trait definition, including traits remotely:
+```yaml
+#%RAML 0.8
+title: My Sample API
+traits: !include http://myapi.com/raml/traits/traits.raml
+```
+
+Example of a trait definition, mixing local and remote traits:
+```yaml
+#%RAML 0.8
+title: My Sample API
+traits:
+  secured:
+      headers:
+        Authorization:
+          description: Send this header with the secret token
+          example: Bearer 71543fa6a11044b0a9f3a8354ddcb00e
+  <<:
+    !include http://myapi.com/raml/traits/traits.raml
+  <<:
+    !include http://myapi.com/raml/traits/moretraits.raml
+```
+
+In this last example, any trait declared in the `traits.yaml` will be added to the local traits. If a trait with the same name has been declared before, _it will not be overwritten_.
+
+## Internationalization for documentation
+By adding a `locales` root level property, and a keyword to reference text bundles, RAML 1.0 can provide support for localization of documentation.
+
+A resource bundle is a YAML file, which contains a mapping, where each key is the name of a text resource, and each value is the value for that text resource string in a given locale.
+
+```yaml
+#%RAML 0.8
+title: !bundle title
+locales:
+  en_US: !include docs/en_US.bundle.yaml
+  es: !include docs/es.bundle.yaml
+/users:
+  description: !bundle users.description
+```
+
+Where `docs/en_US.bundle.yaml` contains
+```yaml
+title: My Sample API
+users.description: The users resource provides access to all users in the system
+```
+
+Where `docs/en_US.bundle.yaml` contains
+```yaml
+title: Mi API de ejemplo
+users.description: El recurso users provee acceso a todos los usuarios en el sistema
 
 ```
+
+RAML processors must pick the resource bundle which best matches the consumers locale.
+
+
+## Express parameter dependencies
+## Date formats
