@@ -444,7 +444,13 @@ RAML processors must pick the resource bundle which best matches the consumers l
 ## Express parameter dependencies
 
 ## Date formats
+Modify the types in named parameters, to add the following types:
 
+Type|Description
+----|-----------
+`iso-date`|A date encoded as defined in ISO 8601
+`iso-time`|A time encoded as defined in ISO 8601
+`iso-datetime`|A combined date and time encoded as defined in ISO 8601
 
 ## Add the `cors` property
 RAML 1.0 should include a property to indicate that a method is accessible from a different origin.
@@ -490,4 +496,71 @@ cors:
   post:
 ```
 
-## Bodies 
+## Bodies property
+RAML 1.0 should allow the following:
+  - Allow more than one example for each schema
+  - Give a way to tie schemas and examples as bundles to avoid duplication in resource definitions
+  - Allow specifying the type of a schema explicitly
+
+### A body definition
+A body can be used to describe the body of a request or the body of a response. It is a map with the following properties:
+
+Property Name|Description
+-------------|-----------
+`schemaType`|A string describing the language in which the resource is described: valid values for this field are `json-schema/draft-03`, `json-schema/draft-04`, `xml-schema`.
+`schema`|A string with the schema definition written in the language and syntax described by schemaType.
+`example`|A string with a single example for the body.
+`examples`|A mapping of examples, where the key is the name of the example
+
+An example is a simple map with the following properties
+
+Property Name|Description
+-------------|-----------
+description|A string with a short description of the example.
+example|A string with a single example for the body.
+
+### Bodies
+Add a root property `bodies`, is a map, each key in it, is the name of a body, each value is a map with a body definition.
+
+### Using bodies
+Now, when a RAML creator wants to use a body, it has a choice of defining the body as described above, or reference a root level body defined by name in the `bodies` root level property.
+
+
+In the following example, 2 bodies are defined, `user` and `users`, both are referenced automatically from a resourceType, using `resourcePathName`, and `user` is also referenced from the `/users/me` resource.
+```yaml
+title: My Sample API
+defaultMediaType: application/json
+bodies:
+  user:
+    schemaType: json-schema/draft-03
+    schema: |
+      {}
+    examples:
+      adminUser:
+        description: An `admin` user has the `admin` property set to `true` and has the `allowed-operations` collection populated with the all the actions it can performed
+        example: |
+          { an example of the JSON here }
+      normalUser:
+        description: A `normal` user does not have the `admin` property turned on.
+        example: |
+          { an example of the JSON here }
+  users:
+    schemaType: json-schema/draft-03
+    schema: |
+      {}
+    example: |
+      { an example of the JSON here }
+resourceTypes:
+  collection:
+    post:
+      body: <<resourcePathName!singularize>>
+    get:
+      body: <<resourcePathName>>
+/users:
+  type: collection
+  /me:
+    get:
+      responses:
+        200:
+          body: user
+```
