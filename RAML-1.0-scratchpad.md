@@ -260,7 +260,7 @@ Rationale:
 (The first 5 as defined in RCF2616 and RFC7231, the last one as defined in RFC5789)
 Thus removing the following 3 methods which have no clear semantics in an REST API:
   - CONNECT: [RFC7231](http://tools.ietf.org/html/rfc7231#section-4.3.6) reads:
-  > CONNECT is intended only for use in requests to a proxy.  An origin server that receives a CONNECT request for itself MAY respond with a 2xx (Successful) status code to indicate that a connection is established.  However, most origin servers do not implement CONNECT.`
+  > CONNECT is intended only for use in requests to a proxy.  An origin server that receives a CONNECT request for itself MAY respond with a 2xx (Successful) status code to indicate that a connection is established.  However, most origin servers do not implement CONNECT.
   - TRACE: has no value for a REST API as it is an `echo` type of request and is valuable for debugging integration/transport/proxying issues, not to carry API semantics.
   - OPTIONS: We might want to revisit the applicability of this method to provide a mechanism for describing APIs, but generally this method does not carry API semantics.
 
@@ -289,7 +289,7 @@ A root level type cannot overwrite RAML defined types (such as `string`, `number
 ## Rename named parameter property `pattern` for `validationPattern`
 Although it is a little bit longer, it has clearer semantics.
 
-# Remove inline Trait and Resource Type declaration
+## Remove inline Trait and Resource Type declaration
 RAML 1.0 should not allow the definition of inline resourceTypes in the `type` property of a resource or the definition of traits. This is highly ambiguous.
 
 The highlighted wording should be removed.
@@ -339,7 +339,7 @@ securitySchemes:
 ### Clarify validation of OAuth URIs
 The `authorizationUri` is not mandatory when only the `client_credentials` authorizationGrant is supported.
 
-## Add the `signatures` property to the OAuth 1.0 settings
+### Add the `signatures` property to the OAuth 1.0 settings
 RAML 1.0 should add one more property `signatures`, which should be a list of the signature methods used by the server. If this property is missing, it is assumed that the Authentication server allows any signature method defined in RFC5849.
 Valid values for the signature methods are:
  - HMAC-SHA1
