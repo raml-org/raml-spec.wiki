@@ -253,7 +253,7 @@ RAML 1.0 should narrow the list of supported HTTP methods to:
   - POST
   - PUT
   - DELETE
-  - PATCH 
+  - PATCH
 
 Rationale:
 
@@ -366,7 +366,7 @@ The root level properties: `schemas`, `resourceTypes`, and `traits` are lists of
 
 We should make those properties, maps, and allow use of the merge operator to extend the list of traits, resource types, schemas, etc.
 
-**IMPORTANT:** Since the [merge key](http://yaml.org/type/merge.html) in YAML is ambiguous in this case 
+**IMPORTANT:** Since the [merge key](http://yaml.org/type/merge.html) in YAML is ambiguous in this case
 > RAML 1.0 should clarify that RAML processors should be able to parse more than one merge key operator per mapping
 
 Example of a trait definition:
@@ -442,4 +442,52 @@ RAML processors must pick the resource bundle which best matches the consumers l
 
 
 ## Express parameter dependencies
+
 ## Date formats
+
+
+## Add the `cors` property
+RAML 1.0 should include a property to indicate that a method is accessible from a different origin.
+
+The `cors` property can be:
+ - The `false` YAML boolean value, to indicate that the method cannot be accessed from a different origin. This is the default value. RAML processors should assume that if the property is missing, the value is `false`
+ - A mapping with the following properties, affect the response of the preflight request:
+
+|Property name|Description|
+|--------|-----------|
+|`allow-origin`|A list of the origin domains which can make requests to the API. `'*'` means that ANY origin domain can make requests.|
+|`allow-credentials`|A boolean value indicating whether or not the actual request can be made using credentials.|
+|`expose-headers`|A list of headers that will be exposed through the CORS enabled method.|
+|`max-age`|Indicates in seconds how long the results of a preflight request can be cached.|
+|`allow-headers`|A list of header names that indicates which HTTP headers can be used when making the actual request.|
+
+The `cors` property can be specified:
+  - In a method: The CORS configuration aplies only to that method.
+  - In a resource: All methods in the resource will use that CORS configuration, except for methods which have their own CORS configuration
+  - At the root level: All methods in all resources will use that CORS configuration, except for methods which have their own CORS configuration
+
+In the following example the `POST` method to users is CORS enabled to all origins:
+
+```yaml
+title: My sample API
+/users:
+  post:
+    cors:
+      allow-origin: *
+```
+
+In the following example, all methods in the API are CORS enabled, except for operations on the `/users` resource:
+
+```yaml
+title: My sample API
+cors:
+  allow-origin: *
+/users:
+  post:
+    cors: false
+/pages:
+  get:
+  post:
+```
+
+## Bodies 
