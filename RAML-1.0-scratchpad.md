@@ -440,8 +440,9 @@ users.description: El recurso users provee acceso a todos los usuarios en el sis
 
 RAML processors must pick the resource bundle which best matches the consumers locale.
 
-
-## Express parameter dependencies
+---
+___
+___
 
 ## Date formats
 Modify the types in named parameters, to add the following types:
@@ -456,11 +457,14 @@ Type|Description
 RAML 1.0 should include a property to indicate that a method is accessible from a different origin.
 
 The `cors` property can be:
- - The `false` YAML boolean value, to indicate that the method cannot be accessed from a different origin. This is the default value. RAML processors should assume that if the property is missing, the value is `false`
- - A mapping with the following properties, affect the response of the preflight request:
+ - In a method
+   - The `false` YAML boolean value, to indicate that the method cannot be accessed from a different origin. This is the default value. RAML processors should assume that if the property is missing, the value is `false`
+ - In the root scope or in a resource scope
+   - A mapping with the following properties, affect the response headers of the preflight request:
 
 |Property name|Description|
 |--------|-----------|
+|`allow-methods`|A list of methods in the resource, if missing, it is assumed that all methods in the resource can be reached across origins|
 |`allow-origin`|A list of the origin domains which can make requests to the API. `'*'` means that ANY origin domain can make requests.|
 |`allow-credentials`|A boolean value indicating whether or not the actual request can be made using credentials.|
 |`expose-headers`|A list of headers that will be exposed through the CORS enabled method.|
@@ -468,8 +472,8 @@ The `cors` property can be:
 |`allow-headers`|A list of header names that indicates which HTTP headers can be used when making the actual request.|
 
 The `cors` property can be specified:
-  - In a method: The CORS configuration aplies only to that method.
-  - In a resource: All methods in the resource will use that CORS configuration, except for methods which have their own CORS configuration
+  - In a method: `cors` can be set to `false` to turn CORS off in a method
+  - In a resource: The resource is CORS enabled, all methods in the resource will use that CORS configuration, except for methods which have been marked as not available through CORS
   - At the root level: All methods in all resources will use that CORS configuration, except for methods which have their own CORS configuration
 
 In the following example the `POST` method to users is CORS enabled to all origins:
@@ -477,9 +481,9 @@ In the following example the `POST` method to users is CORS enabled to all origi
 ```yaml
 title: My sample API
 /users:
+  cors:
+    allow-origin: *
   post:
-    cors:
-      allow-origin: *
 ```
 
 In the following example, all methods in the API are CORS enabled, except for operations on the `/users` resource:
@@ -495,6 +499,12 @@ cors:
   get:
   post:
 ```
+
+### What does it mean when a resource is allows CORS?
+  - Consumers of the API trust that the resources and methods marked with the property can be called by web applications
+  - APIs implement CORS support as defined in the (CORS specification)(http://www.w3.org/TR/cors/).
+      - The API must respond to the CORS pre-flight requests to the resource.
+      - The values of the headers of the preflight request should be filled with the values in the `cors` configuration.
 
 ## Bodies property
 RAML 1.0 should allow the following:
@@ -525,8 +535,8 @@ Add a root property `bodies`, is a map, each key in it, is the name of a body, e
 ### Using bodies
 Now, when a RAML creator wants to use a body, it has a choice of defining the body as described above, or reference a root level body defined by name in the `bodies` root level property.
 
-
 In the following example, 2 bodies are defined, `user` and `users`, both are referenced automatically from a resourceType, using `resourcePathName`, and `user` is also referenced from the `/users/me` resource.
+
 ```yaml
 title: My Sample API
 defaultMediaType: application/json
@@ -537,7 +547,7 @@ bodies:
       {}
     examples:
       adminUser:
-        description: An `admin` user has the `admin` property set to `true` and has the `allowed-operations` collection populated with the all the actions it can performed
+        description: An `admin` user has the `admin` property set to `true` and has the `allowed-operations` collection populated with the all the actions it can perform
         example: |
           { an example of the JSON here }
       normalUser:
@@ -564,3 +574,47 @@ resourceTypes:
         200:
           body: user
 ```
+
+
+## Express parameter dependencies
+To express some level of dependencies between named parameters we should add the following properties to the named parameter definitions:
+
+|Property Name|Description|
+|-------------|-----------|
+|`dependsOn`| A list of named parameters which **must** be sent together with this named parameter.|
+|`collidesWith`| A list of named parameters which **must not** be used together with this named parameter.|
+|`requiredIfNot`| This parameter expresses that the current named parameter is mandatory unless any of the other named parameters in the list is used.|
+
+
+In the following example, the `lat` and `long` query parameters must be sent together unless the `location` named parameter is being sent.
+
+```yaml
+title: My Sample API
+/locations:
+  get:
+    queryParameters:
+      lat:
+        dependsOn: [long]
+        requiredIfNot: [location]
+        collidesWith: [location]
+      long:
+        dependsOn: [lat]
+        collidesWith: [location]
+      location:
+        requiredIfNot: [lat, long]
+        collidesWith: [lat, long]
+
+```
+
+With that configuration, the following requests are valid:
+  - `/locations?lat=1&long=2`
+  - `/locations?location=1,2`
+
+The following should be rejected:
+- `/locations` (rejected because `requireIfNot` is not satisfied )
+- `/locations?location=1,2&lat=1` (rejected because `collidesWith` is not satisfied)
+- `/locations?location=1,2&long=1` (rejected because `collidesWith` is not satisfied)
+- `/locations?lat=1` (rejected because `dependsOn` is not satisfied)
+- `/locations?long=1` (rejected because `dependsOn` is not satisfied)
+
+These properties cannot be used on URI parameters, as all URI parameters are mandatory.
