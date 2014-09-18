@@ -517,8 +517,7 @@ A body can be used to describe the body of a request or the body of a response. 
 
 Property Name|Description
 -------------|-----------
-`schemaType`|A string describing the language in which the resource is described: valid values for this field are `json-schema/draft-03`, `json-schema/draft-04`, `xml-schema`.
-`schema`|A string with the schema definition written in the language and syntax described by schemaType.
+`schema`|A mapping with the schema definition
 `example`|A string with a single example for the body.
 `examples`|A mapping of examples, where the key is the name of the example
 
@@ -528,6 +527,14 @@ Property Name|Description
 -------------|-----------
 description|A string with a short description of the example.
 example|A string with a single example for the body.
+
+A schema is a simple map with the following properties
+
+Property Name|Description
+-------------|-----------
+`type`|A string describing the language in which the resource is described: valid values for this field are `json-schema/draft-03`, `json-schema/draft-04`, `xml-schema`.
+`definition`|A string with the schema definition written in the language and syntax described by schemaType.
+
 
 ### Bodies
 Add a root property `bodies`, is a map, each key in it, is the name of a body, each value is a map with a body definition.
@@ -542,9 +549,10 @@ title: My Sample API
 defaultMediaType: application/json
 bodies:
   user:
-    schemaType: json-schema/draft-03
-    schema: |
-      {}
+    schema:
+      type: json-schema/draft-03
+      definition: |
+        {}
     examples:
       adminUser:
         description: An `admin` user has the `admin` property set to `true` and has the `allowed-operations` collection populated with the all the actions it can perform
@@ -555,9 +563,10 @@ bodies:
         example: |
           { an example of the JSON here }
   users:
-    schemaType: json-schema/draft-03
-    schema: |
-      {}
+    schema:
+      type: json-schema/draft-03
+      definition: |
+        {}
     example: |
       { an example of the JSON here }
 resourceTypes:
@@ -618,3 +627,49 @@ The following should be rejected:
 - `/locations?long=1` (rejected because `dependsOn` is not satisfied)
 
 These properties cannot be used on URI parameters, as all URI parameters are mandatory.
+
+## Allow to specify a schema element in a larger schema
+When specifying a request or response body's schema using JSON or XML schema, the `schema` property may point to a schema definition which may contain more than a single object or resource.
+
+We should update the `body` definition by making the schema property include the name of the element in case of XML-schema, the object id in case of JSON-Schema, or an arbitrary identifier in case of another type of schema.
+
+Property Name|Description
+-------------|-----------
+objectIdentifier|If `type` is `json-schema/draft-03` or `json-schema/draft-04`, it should be the object id URI. If the `type` is xml-schema, it should be the name of the `element`.
+
+```yaml
+bodies:
+  user:
+    schema:
+      type: json-schema/draft-04
+      definition: |
+        {
+            "id": "http://my.sample.api/user-schema",
+            "$schema": "http://json-schema.org/draft-04/schema#",
+            "type": "object",
+            "properties": {
+                "name": {}
+            },
+            "required": [ "name" ]
+        }
+      objectIdentifier: http://my.sample.api/user-schema
+```
+
+```yaml
+bodies:
+  user:
+    schema:
+      type: xml-schema
+      definition: |
+        <?xml version="1.0" encoding="UTF-8" ?>
+        <xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema">
+          <xs:element name="shiporder">
+            <xs:complexType>
+              <xs:sequence>
+                ...
+              </xs:sequence>
+            </xs:complexType>
+          </xs:element>
+        </xs:schema>
+      objectIdentifier: shiporder
+```
