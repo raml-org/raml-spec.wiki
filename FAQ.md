@@ -1,0 +1,3 @@
+# Why are you allowed to define `RequestBody` and `ResponseBody` as separated targets for annotations?
+
+Where it is true that both target a single `body` node, one may want to further restrict an annotation to either a request or response. If anyone wants to address an annotation to both regardless if it's request or response, they still are able to define `allowedTargets: [ RequestBody, ResponseBody ]`.
