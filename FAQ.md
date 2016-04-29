@@ -4,4 +4,4 @@ Where it is true that both target a single `body` node, one may want to further 
 
 #### Are there any breaking changes between RAML 0.8 and 1.0?
 
-Yes, there will be breaking changes between the latest 0.8 and the new version 1.0. All breaking changes are highlighted [here](https://github.com/raml-org/raml-spec/wiki/Breaking-Changes).
+Yes, with RAML 1.0 we introduce our first major version and with that there will be breaking changes compared to RAML 0.8. All breaking changes are highlighted [here](https://github.com/raml-org/raml-spec/wiki/Breaking-Changes).
