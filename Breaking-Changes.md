@@ -4,7 +4,7 @@ These changes list where implementation differs between versions as the spec is 
 
 ### Defining form parameters has been removed in favour for RAML types
 
-In RAML 0.8, you could define either schemas or form parameters for either a request or response body. Since RAML 1.0 introduces RAML types and therefore unifies the definition of the body structure to be YAML, JSON, or XML in general, there was no need for a special node anymore. To migrate existing RAML 0.8 definitions that uses form parameters to 1.0, you only need to replace `formParameters` with `properties`.
+In RAML 0.8, you could define either schemas or form parameters for either a request or response body. Since RAML 1.0 introduces RAML types and therefore unifies modeling data, there was no need for a special node anymore. To migrate existing RAML 0.8 definitions that uses form parameters to 1.0, you only need to replace `formParameters` with `properties`.
 
 **Example** 
 
