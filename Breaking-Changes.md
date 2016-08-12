@@ -4,6 +4,10 @@ These changes list where implementation differs between versions as the spec is 
 
 For full list of breaking changes see the [breaking change issues](https://github.com/raml-org/raml-spec/issues?q=milestone%3A%22RAML+1.0%22+label%3Abreaking-change+is%3Aclosed).
 
+### The repeat node has been removed in favour for RAML types / arrays
+
+Previously, RAML 0.8 supported `repeat` on named parameters. As any named parameter has been removed from RAML 1.0 in favour the more powerful RAML data types, `repeat is no longer supported and replaced by defining the type of a specific, for example, headers as an array. See description of the behaviour for this example [here](https://github.com/raml-org/raml-spec/blob/master/versions/raml-10/raml-10.md#headers) in the spec (paragraph about arrays).
+
 ### Defining form parameters has been removed in favour for RAML types
 
 In RAML 0.8, you could define either schemas or form parameters for either a request or response body. Since RAML 1.0 introduces RAML types and therefore unifies modeling data, there was no need for a special node anymore. To migrate existing RAML 0.8 definitions that uses form parameters to 1.0, you only need to replace `formParameters` with `properties`.
